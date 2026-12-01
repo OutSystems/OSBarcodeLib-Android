@@ -8,6 +8,9 @@ The changes documented here do not include those from the original repository.
 
 ## [Unreleased]
 
+### 01-12-2026
+- Fix: torch and zoom state are kept when the screen rotates (https://outsystemsrd.atlassian.net/browse/RMET-4398).
+
 ## [2.1.2]
 
 ### 2026-10-30
