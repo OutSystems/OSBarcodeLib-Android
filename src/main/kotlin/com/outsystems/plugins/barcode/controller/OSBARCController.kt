@@ -76,6 +76,8 @@ class OSBARCController {
                         onError(OSBARCError.ZXING_LIBRARY_ERROR)
                     OSBARCError.MLKIT_LIBRARY_ERROR.code ->
                         onError(OSBARCError.MLKIT_LIBRARY_ERROR)
+                    OSBARCError.INVALID_PARAMETERS_ERROR.code ->
+                        onError(OSBARCError.INVALID_PARAMETERS_ERROR)
                     else -> {
                         Log.d(LOG_TAG, "Invalid result code")
                         onError(OSBARCError.SCANNING_GENERAL_ERROR)

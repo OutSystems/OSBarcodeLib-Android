@@ -8,6 +8,9 @@ The changes documented here do not include those from the original repository.
 
 ## [Unreleased]
 
+### 2026-12-02
+- Fix: avoid a crash when the scan parameters are missing from the scanner activity's intent; the scan now fails with the "Scanning parameters are invalid" error instead of a generic scanning error (https://github.com/OutSystems/OSBarcodeLib-Android/pull/58).
+
 ## [2.1.2]
 
 ### 2026-10-30

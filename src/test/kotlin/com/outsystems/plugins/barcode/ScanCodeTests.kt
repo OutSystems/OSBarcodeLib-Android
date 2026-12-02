@@ -207,6 +207,20 @@ class ScanCodeTests {
     }
 
     @Test
+    fun givenInvalidParametersResultCodeWhenHandleScanResultThenInvalidParametersError() {
+        val barcodeController = OSBARCController()
+        barcodeController.handleActivityResult(SCAN_REQUEST_CODE, OSBARCError.INVALID_PARAMETERS_ERROR.code, mockIntent,
+            {
+                fail()
+            },
+            {
+                assertEquals(OSBARCError.INVALID_PARAMETERS_ERROR.code, it.code)
+                assertEquals(OSBARCError.INVALID_PARAMETERS_ERROR.description, it.description)
+            }
+        )
+    }
+
+    @Test
     fun givenResultOKAndBarcodeEmptyWhenHandleScanResultThenScanningError() {
         mockIntentCompat
             .`when`<OSBARCScanResult?> {
