@@ -8,7 +8,10 @@ The changes documented here do not include those from the original repository.
 
 ## [Unreleased]
 
-### 01-12-2026
+### 2026-12-02
+- Fix: avoid a crash when the scan parameters are missing from the scanner activity's intent; the scan now fails with the "Scanning parameters are invalid" error instead of a generic scanning error (https://github.com/OutSystems/OSBarcodeLib-Android/pull/58).
+
+### 2026-12-01
 - Fix: torch, zoom and scanning state are kept when the screen rotates, and the camera permission is no longer requested again on rotation (https://outsystemsrd.atlassian.net/browse/RMET-4398).
 
 ## [2.1.2]
