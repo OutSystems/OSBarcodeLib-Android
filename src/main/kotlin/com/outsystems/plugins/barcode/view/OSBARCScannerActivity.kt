@@ -140,10 +140,10 @@ class OSBARCScannerActivity : ComponentActivity() {
     private var permissionRequestCount = 0
     private var showDialog by mutableStateOf(false)
     private var permissionGiven by mutableStateOf(false)
-    private var isScanning = false
     // UI state that must survive configuration changes (e.g. screen rotation)
     private var isTorchOn by mutableStateOf(false)
     private var selectedZoomButton by mutableStateOf(DEFAULT_ZOOM_BUTTON)
+    private var isScanning by mutableStateOf(false)
     private lateinit var cameraExecutor: ExecutorService
 
     private lateinit var barcodeAnalyzer: OSBARCBarcodeAnalyzer
@@ -163,6 +163,8 @@ class OSBARCScannerActivity : ComponentActivity() {
         private const val ORIENTATION_LANDSCAPE = 2
         private const val STATE_TORCH_ON = "STATE_TORCH_ON"
         private const val STATE_SELECTED_ZOOM_BUTTON = "STATE_SELECTED_ZOOM_BUTTON"
+        private const val STATE_IS_SCANNING = "STATE_IS_SCANNING"
+        private const val STATE_PERMISSION_REQUEST_COUNT = "STATE_PERMISSION_REQUEST_COUNT"
         private const val ZOOM_BUTTON_MIN = 1
         private const val ZOOM_BUTTON_ONE_X = 2
         private const val ZOOM_BUTTON_TWO_X = 3
@@ -173,6 +175,8 @@ class OSBARCScannerActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_TORCH_ON, isTorchOn)
         outState.putInt(STATE_SELECTED_ZOOM_BUTTON, selectedZoomButton)
+        outState.putBoolean(STATE_IS_SCANNING, isScanning)
+        outState.putInt(STATE_PERMISSION_REQUEST_COUNT, permissionRequestCount)
     }
 
     /**
@@ -185,6 +189,7 @@ class OSBARCScannerActivity : ComponentActivity() {
         savedInstanceState?.let {
             isTorchOn = it.getBoolean(STATE_TORCH_ON, false)
             selectedZoomButton = it.getInt(STATE_SELECTED_ZOOM_BUTTON, DEFAULT_ZOOM_BUTTON)
+            permissionRequestCount = it.getInt(STATE_PERMISSION_REQUEST_COUNT, 0)
         }
 
         cameraExecutor = Executors.newSingleThreadExecutor()
@@ -206,7 +211,9 @@ class OSBARCScannerActivity : ComponentActivity() {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         }
 
-        isScanning = !parameters.scanButton
+        // with a scan button, scanning only starts when the user taps it, so keep it across recreation
+        isScanning = savedInstanceState?.getBoolean(STATE_IS_SCANNING, !parameters.scanButton)
+            ?: !parameters.scanButton
         selector = CameraSelector.Builder()
             .requireLensFacing(if (parameters.cameraDirection == CAM_DIRECTION_FRONT) CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK)
             .build()
@@ -269,7 +276,8 @@ class OSBARCScannerActivity : ComponentActivity() {
             updatePermissionState(isGranted)
         }
         SideEffect {
-            if (permissionRequestCount == 0) {
+            // only ask when needed: not on every recreation, and not if already granted
+            if (permissionRequestCount == 0 && !hasCameraPermission(context)) {
                 permissionRequestCount++
                 requestPermissionLauncher.launch(Manifest.permission.CAMERA)
             }
@@ -807,14 +815,13 @@ class OSBARCScannerActivity : ComponentActivity() {
      */
     @Composable
     fun ScanButton(modifier: Modifier, scanButtonText: String) {
-        var scanning by remember { mutableStateOf(false) }
+        val scanning = isScanning
         val backgroundColor = if (scanning) ButtonsBackgroundWhite else ButtonsBackgroundGray
         val textColor = if (scanning) ButtonsTextGray else ButtonsTextWhite
 
         Button(
             onClick = {
                 isScanning = !isScanning
-                scanning = !scanning
             },
             colors = ButtonDefaults.buttonColors(
                 containerColor = backgroundColor
