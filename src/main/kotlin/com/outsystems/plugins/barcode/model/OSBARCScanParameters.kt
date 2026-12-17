@@ -16,5 +16,7 @@ data class OSBARCScanParameters(
     @SerializedName("androidScanningLibrary") val androidScanningLibrary: String?,
     @SerializedName("cancelButtonAccessibilityLabel") val cancelButtonAccessibilityLabel: String? = null,
     @SerializedName("torchButtonOnAccessibilityLabel") val torchButtonOnAccessibilityLabel: String? = null,
-    @SerializedName("torchButtonOffAccessibilityLabel") val torchButtonOffAccessibilityLabel: String? = null
+    @SerializedName("torchButtonOffAccessibilityLabel") val torchButtonOffAccessibilityLabel: String? = null,
+    // nullable so that a missing value (e.g. when deserialized from JSON by Gson, which skips Kotlin defaults) behaves as the default (true)
+    @SerializedName("vibrateOnScan") val vibrateOnScan: Boolean? = true
 ) : Serializable
