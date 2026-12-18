@@ -147,7 +147,7 @@ class OSBARCScannerActivity : ComponentActivity() {
     private var isTorchOn by mutableStateOf(false)
     private var selectedZoomButton by mutableStateOf(DEFAULT_ZOOM_BUTTON)
     private var isScanning by mutableStateOf(false)
-    private var vibrateOnScan = true
+    private var vibrateOnScan = false
     private lateinit var cameraExecutor: ExecutorService
 
     private lateinit var barcodeAnalyzer: OSBARCBarcodeAnalyzer
@@ -209,7 +209,7 @@ class OSBARCScannerActivity : ComponentActivity() {
             return
         }
 
-        vibrateOnScan = parameters.vibrateOnScan != false
+        vibrateOnScan = parameters.vibrateOnScan == true
 
         // possibly lock orientation, the screen is adaptive by default
         if (parameters.scanOrientation == ORIENTATION_PORTRAIT) {
