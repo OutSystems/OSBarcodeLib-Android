@@ -79,6 +79,7 @@ A method that triggers the barcode reader/scanner, opening a new activity with t
 	- **cancelButtonAccessibilityLabel**: A string used as the content description (alternative text) read by screen readers for the cancel button. When null or empty, no content description is set.
 	- **torchButtonOnAccessibilityLabel**: A string used as the content description read by screen readers for the torch button when the torch is on. When null or empty, no content description is set.
 	- **torchButtonOffAccessibilityLabel**: A string used as the content description read by screen readers for the torch button when the torch is off. When null or empty, no content description is set.
+	- **vibrateOnScan**: A boolean that determines whether the device vibrates when a code is recognised or the scan button is toggled on. Defaults to false (no vibration); set it to true to make the device vibrate. Requires the ``VIBRATE`` permission, which the library declares in its manifest.
     
 #### Usage
 

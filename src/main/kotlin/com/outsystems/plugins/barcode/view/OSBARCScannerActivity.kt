@@ -9,6 +9,9 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.util.Log
 import android.view.WindowInsets
@@ -144,6 +147,7 @@ class OSBARCScannerActivity : ComponentActivity() {
     private var isTorchOn by mutableStateOf(false)
     private var selectedZoomButton by mutableStateOf(DEFAULT_ZOOM_BUTTON)
     private var isScanning by mutableStateOf(false)
+    private var vibrateOnScan = false
     private lateinit var cameraExecutor: ExecutorService
 
     private lateinit var barcodeAnalyzer: OSBARCBarcodeAnalyzer
@@ -158,6 +162,7 @@ class OSBARCScannerActivity : ComponentActivity() {
         private const val SCAN_RESULT = "scanResult"
         private const val LOG_TAG = "OSBARCScannerActivity"
         private const val SCAN_PARAMETERS = "SCAN_PARAMETERS"
+        private const val VIBRATION_DURATION_MS = 200L
         private const val CAM_DIRECTION_FRONT = 2
         private const val ORIENTATION_PORTRAIT = 1
         private const val ORIENTATION_LANDSCAPE = 2
@@ -203,6 +208,8 @@ class OSBARCScannerActivity : ComponentActivity() {
             finish()
             return
         }
+
+        vibrateOnScan = parameters.vibrateOnScan == true
 
         // possibly lock orientation, the screen is adaptive by default
         if (parameters.scanOrientation == ORIENTATION_PORTRAIT) {
@@ -822,6 +829,10 @@ class OSBARCScannerActivity : ComponentActivity() {
         Button(
             onClick = {
                 isScanning = !isScanning
+                // same as iOS: feedback when the scan button turns scanning on
+                if (isScanning && vibrateOnScan) {
+                    vibrate()
+                }
             },
             colors = ButtonDefaults.buttonColors(
                 containerColor = backgroundColor
@@ -1018,10 +1029,38 @@ class OSBARCScannerActivity : ComponentActivity() {
     private fun processReadSuccess(result: OSBARCScanResult) {
         // we only want to process the scan result if scanning is active
         if (isScanning) {
+            // the analyzer keeps delivering frames until the activity is destroyed, so stop
+            // processing results here to avoid handling (and vibrating for) the same code twice
+            isScanning = false
+            if (vibrateOnScan) {
+                vibrate()
+            }
             val resultIntent = Intent()
             resultIntent.putExtra(SCAN_RESULT, result)
             setResult(SCAN_SUCCESS_RESULT_CODE, resultIntent)
             finish()
+        }
+    }
+
+    /**
+     * Vibrates the device to give feedback that a code was recognised or that the scan button was toggled on.
+     * Failing to vibrate (e.g. no vibrator available) must never affect the scan result.
+     */
+    private fun vibrate() {
+        try {
+            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            }
+            if (vibrator?.hasVibrator() == true) {
+                vibrator.vibrate(
+                    VibrationEffect.createOneShot(VIBRATION_DURATION_MS, VibrationEffect.DEFAULT_AMPLITUDE)
+                )
+            }
+        } catch (e: Exception) {
+            Log.e(LOG_TAG, "Unable to vibrate", e)
         }
     }
 
