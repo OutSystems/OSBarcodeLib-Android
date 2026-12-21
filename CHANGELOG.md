@@ -11,7 +11,7 @@ The changes documented here do not include those from the original repository.
 ## [2.2.0]
 
 ### 2026-12-17
-- Feature: add `vibrateOnScan` parameter (default `false`, no vibration) to `OSBARCScanParameters`. Set it to `true` to make the device vibrate when a code is recognised (https://outsystemsrd.atlassian.net/browse/RMET-5729).
+- Feature: add `vibrateOnScan` parameter (default `false`, no vibration) to `OSBARCScanParameters`. Set it to `true` to make the device vibrate when a code is recognised or the scan button is toggled on (https://outsystemsrd.atlassian.net/browse/RMET-5729).
 
 ## [2.1.3]
 

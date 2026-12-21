@@ -829,6 +829,10 @@ class OSBARCScannerActivity : ComponentActivity() {
         Button(
             onClick = {
                 isScanning = !isScanning
+                // same as iOS: feedback when the scan button turns scanning on
+                if (isScanning && vibrateOnScan) {
+                    vibrate()
+                }
             },
             colors = ButtonDefaults.buttonColors(
                 containerColor = backgroundColor
@@ -1036,7 +1040,7 @@ class OSBARCScannerActivity : ComponentActivity() {
     }
 
     /**
-     * Vibrates the device to give feedback that a code was recognised.
+     * Vibrates the device to give feedback that a code was recognised or that the scan button was toggled on.
      * Failing to vibrate (e.g. no vibrator available) must never affect the scan result.
      */
     private fun vibrate() {
