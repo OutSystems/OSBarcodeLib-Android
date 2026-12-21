@@ -1029,6 +1029,9 @@ class OSBARCScannerActivity : ComponentActivity() {
     private fun processReadSuccess(result: OSBARCScanResult) {
         // we only want to process the scan result if scanning is active
         if (isScanning) {
+            // the analyzer keeps delivering frames until the activity is destroyed, so stop
+            // processing results here to avoid handling (and vibrating for) the same code twice
+            isScanning = false
             if (vibrateOnScan) {
                 vibrate()
             }
